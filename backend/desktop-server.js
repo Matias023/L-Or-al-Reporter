@@ -1059,21 +1059,27 @@ app.post('/api/chat/bella', async (req, res, next) => {
     
     // Ejecutar tool calls si el LLM los solicitó
     if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
+      console.log(`🔧 [BELLA DEBUG] ${assistantMessage.tool_calls.length} tool(s) solicitadas por el LLM`);
       const toolMessages = [assistantMessage];
       
       for (const toolCall of assistantMessage.tool_calls) {
         const functionName = toolCall.function.name;
         const functionArgs = JSON.parse(toolCall.function.arguments);
         
+        console.log(`📞 [BELLA DEBUG] Ejecutando tool: ${functionName}`);
+        console.log(`   Args:`, JSON.stringify(functionArgs));
+        
         try {
           const toolResult = await executeToolCall(functionName, functionArgs, pool, displayGeo);
+          console.log(`✅ [BELLA DEBUG] Resultado de ${functionName}:`, JSON.stringify(toolResult).substring(0, 200));
+          
           toolMessages.push({
             role: 'tool',
             tool_call_id: toolCall.id,
             content: JSON.stringify(toolResult)
           });
         } catch (error) {
-          console.error(`Error ejecutando tool ${functionName}:`, error);
+          console.error(`❌ [BELLA DEBUG] Error ejecutando tool ${functionName}:`, error);
           toolMessages.push({
             role: 'tool',
             tool_call_id: toolCall.id,
