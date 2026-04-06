@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #020705;
+  --panel: #071510;
+  --panel-2: rgba(7, 21, 16, 0.82);
+  --panel-3: rgba(10, 34, 24, 0.94);
+  --border: #15362a;
+  --border-strong: #00ff85;
+  --text: #f5fff9;
+  --text-soft: #d8f7e5;
+  --text-muted: #84ab96;
+  --accent: #00ff85;
+  --accent-strong: #00d66f;
+  --chip-bg: rgba(7, 21, 16, 0.72);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(0, 255, 133, 0.08), transparent 22%),
+    radial-gradient(circle at 80% 15%, rgba(0, 255, 133, 0.05), transparent 18%),
+    linear-gradient(180deg, #010302 0%, #020705 100%);
+  color: var(--text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.app-shell {
+  background: transparent;
+  color: var(--text);
+}
+
+html[data-theme] .bg-\[\#0A0F1C\],
+html[data-theme] .bg-\[\#0a0f1c\] {
+  background-color: var(--bg) !important;
+}
+
+html[data-theme] .bg-\[\#111927\] {
+  background-color: var(--panel) !important;
+}
+
+html[data-theme] .border-\[\#111927\] {
+  border-color: var(--border) !important;
+}
+
+html[data-theme] .border-\[\#00FF85\] {
+  border-color: var(--border-strong) !important;
+}
+
+html[data-theme] .text-\[\#00FF85\] {
+  color: var(--accent) !important;
+}
+
+html[data-theme] .bg-\[\#00FF85\] {
+  background-color: var(--accent) !important;
+}
+
+html[data-theme] .hover\:bg-\[\#00D66F\]:hover {
+  background-color: var(--accent-strong) !important;
+}
+
+html[data-theme] .text-white {
+  color: var(--text) !important;
+}
+
+html[data-theme] .text-gray-100,
+html[data-theme] .text-gray-200,
+html[data-theme] .text-gray-300,
+html[data-theme] .text-slate-200,
+html[data-theme] .text-slate-300 {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme] .text-gray-400,
+html[data-theme] .text-gray-500,
+html[data-theme] .text-slate-400,
+html[data-theme] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme] .border-gray-700,
+html[data-theme] .border-gray-800,
+html[data-theme] .border-slate-700,
+html[data-theme] .border-slate-800 {
+  border-color: var(--border) !important;
+}
+
+html[data-theme] .bg-slate-900\/40,
+html[data-theme] .bg-slate-900\/50,
+html[data-theme] .bg-slate-900\/60,
+html[data-theme] .bg-slate-900\/70,
+html[data-theme] .bg-slate-900\/80 {
+  background-color: var(--panel-2) !important;
+}
+
+html[data-theme] .hover\:bg-\[\#0F172A\]:hover,
+html[data-theme] .hover\:bg-slate-900\/80:hover,
+html[data-theme] .hover\:bg-slate-900\/60:hover,
+html[data-theme] .hover\:bg-slate-900\/50:hover {
+  background-color: var(--panel-3) !important;
+}
+
+html[data-theme] .app-shell input,
+html[data-theme] .app-shell select,
+html[data-theme] .app-shell textarea {
+  color: var(--text) !important;
+  background-color: var(--panel-2) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-theme] .app-shell input::placeholder,
+html[data-theme] .app-shell textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme] .app-shell button,
+html[data-theme] .app-shell select,
+html[data-theme] .app-shell input,
+html[data-theme] .app-shell textarea {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.brand-logo {
+  color: var(--accent);
+  text-shadow:
+    0 0 8px rgba(0, 255, 133, 0.9),
+    0 0 18px rgba(0, 255, 133, 0.65),
+    0 0 32px rgba(0, 255, 133, 0.35);
+}
+
+.brand-badge {
+  border: 1px solid rgba(0, 255, 133, 0.22);
+  background: linear-gradient(180deg, rgba(0, 255, 133, 0.09), rgba(0, 255, 133, 0.03));
+  color: var(--text-soft);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+}
+
+.brand-surface {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+
+.brand-tab-active {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  text-shadow: 0 0 10px rgba(0, 255, 133, 0.22);
+}
+
+.brand-primary-button {
+  background: linear-gradient(180deg, #00ff85 0%, #00d66f 100%);
+  color: #02120a;
+  box-shadow: 0 0 0 1px rgba(0,255,133,0.22), 0 0 20px rgba(0,255,133,0.18);
+}
+
+.brand-primary-button:hover {
+  background: linear-gradient(180deg, #26ff98 0%, #00e978 100%);
+  box-shadow: 0 0 0 1px rgba(0,255,133,0.28), 0 0 26px rgba(0,255,133,0.24);
+}
+
+.leaflet-container {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.leaflet-host {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+}
+
+.leaflet-container,
+.leaflet-host {
+  z-index: 0;
+}
+
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  max-width: none !important;
+}
