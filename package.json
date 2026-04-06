@@ -1,0 +1,63 @@
+{
+  "name": "reporter-desktop",
+  "private": true,
+  "version": "0.9.0",
+  "main": "electron/main.mjs",
+  "description": "Reporter Desktop con Electron + PGlite para operación local y evolución multiusuario.",
+  "scripts": {
+    "frontend:dev": "npm run dev --prefix frontend",
+    "frontend:build": "npm run build --prefix frontend",
+    "desktop:dev": "concurrently -k \"npm run frontend:dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_DEV_URL=http://localhost:5173 electron .\"",
+    "desktop:start": "electron .",
+    "dist:win": "npm run frontend:build && electron-builder --win nsis",
+    "install:all": "npm install --prefix backend && npm install --prefix frontend && npm install"
+  },
+  "build": {
+    "appId": "com.reporter.desktop",
+    "productName": "Reporter",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/dist/**/*",
+      "backend/desktop-server.js",
+      "backend/data/**/*",
+      "backend/package.json",
+      "backend/node_modules/**/*"
+    ],
+    "extraResources": [],
+    "asar": false,
+    "asarUnpack": [
+      "backend/node_modules/@electric-sql/pglite/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "cross-env": "^7.0.3",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.4.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "zod": "^4.3.6"
+  }
+}

@@ -2,114 +2,201 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #020705;
+  --panel: #071510;
+  --panel-2: rgba(7, 21, 16, 0.82);
+  --panel-3: rgba(10, 34, 24, 0.94);
+  --border: #15362a;
+  --border-strong: #00ff85;
+  --text: #f5fff9;
+  --text-soft: #d8f7e5;
+  --text-muted: #84ab96;
+  --accent: #00ff85;
+  --accent-strong: #00d66f;
+  --chip-bg: rgba(7, 21, 16, 0.72);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
-    margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(0, 255, 133, 0.08), transparent 22%),
+    radial-gradient(circle at 80% 15%, rgba(0, 255, 133, 0.05), transparent 18%),
+    linear-gradient(180deg, #010302 0%, #020705 100%);
+  color: var(--text);
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+.app-shell {
+  background: transparent;
+  color: var(--text);
 }
 
-@layer base {
-    :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
-    }
+html[data-theme] .bg-\[\#0A0F1C\],
+html[data-theme] .bg-\[\#0a0f1c\] {
+  background-color: var(--bg) !important;
 }
 
-@layer base {
-    * {
-        @apply border-border;
-    }
-    body {
-        @apply bg-background text-foreground;
-    }
+html[data-theme] .bg-\[\#111927\] {
+  background-color: var(--panel) !important;
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
-    }
+html[data-theme] .border-\[\#111927\] {
+  border-color: var(--border) !important;
+}
 
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
-    }
+html[data-theme] .border-\[\#00FF85\] {
+  border-color: var(--border-strong) !important;
+}
+
+html[data-theme] .text-\[\#00FF85\] {
+  color: var(--accent) !important;
+}
+
+html[data-theme] .bg-\[\#00FF85\] {
+  background-color: var(--accent) !important;
+}
+
+html[data-theme] .hover\:bg-\[\#00D66F\]:hover {
+  background-color: var(--accent-strong) !important;
+}
+
+html[data-theme] .text-white {
+  color: var(--text) !important;
+}
+
+html[data-theme] .text-gray-100,
+html[data-theme] .text-gray-200,
+html[data-theme] .text-gray-300,
+html[data-theme] .text-slate-200,
+html[data-theme] .text-slate-300 {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme] .text-gray-400,
+html[data-theme] .text-gray-500,
+html[data-theme] .text-slate-400,
+html[data-theme] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme] .border-gray-700,
+html[data-theme] .border-gray-800,
+html[data-theme] .border-slate-700,
+html[data-theme] .border-slate-800 {
+  border-color: var(--border) !important;
+}
+
+html[data-theme] .bg-slate-900\/40,
+html[data-theme] .bg-slate-900\/50,
+html[data-theme] .bg-slate-900\/60,
+html[data-theme] .bg-slate-900\/70,
+html[data-theme] .bg-slate-900\/80 {
+  background-color: var(--panel-2) !important;
+}
+
+html[data-theme] .hover\:bg-\[\#0F172A\]:hover,
+html[data-theme] .hover\:bg-slate-900\/80:hover,
+html[data-theme] .hover\:bg-slate-900\/60:hover,
+html[data-theme] .hover\:bg-slate-900\/50:hover {
+  background-color: var(--panel-3) !important;
+}
+
+html[data-theme] .app-shell input,
+html[data-theme] .app-shell select,
+html[data-theme] .app-shell textarea {
+  color: var(--text) !important;
+  background-color: var(--panel-2) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-theme] .app-shell input::placeholder,
+html[data-theme] .app-shell textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme] .app-shell button,
+html[data-theme] .app-shell select,
+html[data-theme] .app-shell input,
+html[data-theme] .app-shell textarea {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.brand-logo {
+  color: var(--accent);
+  text-shadow:
+    0 0 8px rgba(0, 255, 133, 0.9),
+    0 0 18px rgba(0, 255, 133, 0.65),
+    0 0 32px rgba(0, 255, 133, 0.35);
+}
+
+.brand-badge {
+  border: 1px solid rgba(0, 255, 133, 0.22);
+  background: linear-gradient(180deg, rgba(0, 255, 133, 0.09), rgba(0, 255, 133, 0.03));
+  color: var(--text-soft);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+}
+
+.brand-surface {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+
+.brand-tab-active {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  text-shadow: 0 0 10px rgba(0, 255, 133, 0.22);
+}
+
+.brand-primary-button {
+  background: linear-gradient(180deg, #00ff85 0%, #00d66f 100%);
+  color: #02120a;
+  box-shadow: 0 0 0 1px rgba(0,255,133,0.22), 0 0 20px rgba(0,255,133,0.18);
+}
+
+.brand-primary-button:hover {
+  background: linear-gradient(180deg, #26ff98 0%, #00e978 100%);
+  box-shadow: 0 0 0 1px rgba(0,255,133,0.28), 0 0 26px rgba(0,255,133,0.24);
+}
+
+.leaflet-container {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+}
+
+.leaflet-host {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+}
+
+.leaflet-container,
+.leaflet-host {
+  z-index: 0;
+}
+
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  max-width: none !important;
 }
