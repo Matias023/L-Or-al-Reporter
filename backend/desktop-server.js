@@ -13,6 +13,7 @@ import OpenAI from 'openai';
 import bcrypt from 'bcryptjs';
 import { BELLA_TOOLS, executeToolCall } from './bella-tools.js';
 import { authMiddleware, generateToken } from './authMiddleware.js';
+import { errorMiddleware, asyncHandler } from './errorMiddleware.js';
 
 // Cargar variables de entorno
 dotenv.config();
@@ -699,6 +700,20 @@ async function resolveBarrios(comuna_code) {
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+// Endpoint de testing para simular errores (solo para desarrollo)
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/api/test/error', (req, res) => {
+    throw new Error('Error simulado para testing');
+  });
+  
+  app.get('/api/test/500', (req, res) => {
+    res.status(500).json({
+      success: false,
+      error: 'Error 500 simulado'
+    });
+  });
+}
 
 // ==================== AUTENTICACIÓN ====================
 
@@ -2375,6 +2390,20 @@ async function seedGeofencing() {
     );
   }
 }
+
+// ==================== HANDLER DE 404 ====================
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: 'Ruta no encontrada',
+    code: 'NOT_FOUND',
+    path: req.path
+  });
+});
+
+// ==================== MIDDLEWARE GLOBAL DE ERRORES ====================
+// DEBE IR AL FINAL, después de todas las rutas
+app.use(errorMiddleware);
 
 let serverInstance = null;
 

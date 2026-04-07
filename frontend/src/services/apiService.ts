@@ -1,4 +1,5 @@
 import type { Snapshot, Report } from '../lib/database.types';
+import { toast } from 'react-hot-toast';
 
 export interface DashboardData {
   current: {
@@ -198,30 +199,49 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers,
-  });
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers,
+    });
 
-  // Si recibimos 401 (no autorizado), redirigir a login
-  if (res.status === 401) {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('user_email');
-    localStorage.removeItem('user_role');
-    window.location.href = '/login';
-    throw new Error('Sesión expirada');
+    // Si recibimos 401 (no autorizado), redirigir a login
+    if (res.status === 401) {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('user_email');
+      localStorage.removeItem('user_role');
+      toast.error('Sesión expirada. Por favor, inicia sesión nuevamente.');
+      window.location.href = '/login';
+      throw new Error('Sesión expirada');
+    }
+
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      let errorMessage = `Error ${res.status}`;
+      
+      try {
+        const errorData = JSON.parse(text);
+        errorMessage = errorData.error || errorData.message || errorMessage;
+      } catch {
+        errorMessage = text || res.statusText || errorMessage;
+      }
+      
+      throw new Error(errorMessage);
+    }
+
+    if (res.status === 204) {
+      return undefined as T;
+    }
+
+    return (await res.json()) as T;
+  } catch (error) {
+    // Si es un error de red (fetch failed)
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      toast.error('Error de conexión. Verifica tu conexión a internet.');
+      throw new Error('Error de conexión con el servidor');
+    }
+    throw error;
   }
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`API error ${res.status}: ${text || res.statusText}`);
-  }
-
-  if (res.status === 204) {
-    return undefined as T;
-  }
-
-  return (await res.json()) as T;
 }
 
 export const apiService = {

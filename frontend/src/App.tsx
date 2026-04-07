@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Toaster, toast } from 'react-hot-toast';
 import { Activity, BarChart3, History, MapPinned, Plus, Radar, Sparkles, LogOut } from 'lucide-react';
 import { StatPanel } from './components/StatPanel';
 import { MetricChart } from './components/MetricChart';
@@ -12,6 +13,7 @@ import ExpansionModulesPanel from './components/ExpansionModulesPanel';
 import BellaWorkspace from './components/BellaWorkspace';
 import Login from './pages/Login';
 import PrivateRoute from './components/PrivateRoute';
+import ErrorBoundary from './components/ErrorBoundary';
 import { apiService, DashboardData } from './services/apiService';
 import { pdfService } from './services/pdfService';
 import { format } from 'date-fns';
@@ -65,6 +67,11 @@ function Dashboard() {
       setDashboardData(data);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
+      toast.error('Error al cargar datos del dashboard. Reintentando...', {
+        duration: 3000,
+      });
+      // Reintentar después de 5 segundos
+      setTimeout(loadDashboardData, 5000);
     } finally {
       setLoading(false);
     }
@@ -234,17 +241,44 @@ function Dashboard() {
 
 function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route
-        path="/*"
-        element={
-          <PrivateRoute>
-            <Dashboard />
-          </PrivateRoute>
-        }
+    <>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#1e293b',
+            color: '#fff',
+            border: '1px solid #334155',
+          },
+          success: {
+            iconTheme: {
+              primary: '#00ff85',
+              secondary: '#030a07',
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: '#ef4444',
+              secondary: '#fff',
+            },
+          },
+        }}
       />
-    </Routes>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="/*"
+            element={
+              <PrivateRoute>
+                <Dashboard />
+              </PrivateRoute>
+            }
+          />
+        </Routes>
+      </ErrorBoundary>
+    </>
   );
 }
 
