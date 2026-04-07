@@ -337,27 +337,84 @@ export default function SantiagoSecurityHub() {
 
 
 
-  async function loadAll() {
+  // ✅ FIX: Refresh incremental en lugar de destructivo
+  async function refreshData(options: { preserveSelection?: boolean; onlyIncidents?: boolean } = {}) {
     setLoading(true);
     setError('');
     try {
-      const [incidentRows, actionRows, alertRows, summaryRows] = await Promise.all([
-        apiService.getIncidents(new URLSearchParams({ region_code: '13' })),
-        apiService.getActionItems(),
-        apiService.getAlerts(),
-        apiService.getSiteSummaries(),
-      ]);
-      setIncidents(incidentRows);
-      setActions(actionRows);
-      setAlerts(alertRows);
-      setSiteSummaries(summaryRows);
-      const fallbackIncident = selectedIncidentId ? incidentRows.find((item) => item.id === selectedIncidentId) : incidentRows.find((item) => item.comuna_code === selectedSiteMeta.comuna_code);
-      setSelectedIncidentId(fallbackIncident?.id || '');
+      if (options.onlyIncidents) {
+        // Solo refrescar incidentes
+        const incidentRows = await apiService.getIncidents(new URLSearchParams({ region_code: '13' }));
+        setIncidents(incidentRows);
+        
+        // Preservar selección si existe
+        if (options.preserveSelection && selectedIncidentId) {
+          const stillExists = incidentRows.some(item => item.id === selectedIncidentId);
+          if (!stillExists) {
+            const fallback = incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code);
+            setSelectedIncidentId(fallback?.id || '');
+          }
+        }
+      } else {
+        // Refresh completo
+        const [incidentRows, actionRows, alertRows, summaryRows] = await Promise.all([
+          apiService.getIncidents(new URLSearchParams({ region_code: '13' })),
+          apiService.getActionItems(),
+          apiService.getAlerts(),
+          apiService.getSiteSummaries(),
+        ]);
+        
+        setIncidents(incidentRows);
+        setActions(actionRows);
+        setAlerts(alertRows);
+        setSiteSummaries(summaryRows);
+        
+        // Preservar selección si existe
+        if (options.preserveSelection && selectedIncidentId) {
+          const stillExists = incidentRows.some(item => item.id === selectedIncidentId);
+          if (!stillExists) {
+            const fallback = incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code);
+            setSelectedIncidentId(fallback?.id || '');
+          }
+        } else if (!options.preserveSelection) {
+          // Solo cambiar selección si no se pidió preservar
+          const fallback = incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code);
+          setSelectedIncidentId(fallback?.id || '');
+        }
+      }
     } catch (err: any) {
       setError(err?.message || 'No se pudo cargar la mesa operativa');
     } finally {
       setLoading(false);
     }
+  }
+
+  // ✅ Actualización optimista de incidente en estado local
+  function updateIncidentInState(incident: IncidentRecord) {
+    setIncidents(prev => {
+      const filtered = prev.filter(item => item.id !== incident.id);
+      return [...filtered, incident].sort((a, b) => 
+        new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime()
+      );
+    });
+  }
+
+  // ✅ Eliminación optimista de incidente en estado local
+  function removeIncidentFromState(id: string) {
+    setIncidents(prev => prev.filter(item => item.id !== id));
+  }
+
+  // ✅ Actualización optimista de acción en estado local
+  function updateActionInState(action: ActionItem) {
+    setActions(prev => {
+      const filtered = prev.filter(item => item.id !== action.id);
+      return [...filtered, action];
+    });
+  }
+
+  // ✅ Eliminación optimista de acción en estado local
+  function removeActionFromState(id: string) {
+    setActions(prev => prev.filter(item => item.id !== id));
   }
 
   async function loadBarrios(comunaCode: string) {
@@ -397,7 +454,7 @@ export default function SantiagoSecurityHub() {
   }
 
   useEffect(() => {
-    loadAll();
+    refreshData();
   }, []);
 
   useEffect(() => {
@@ -613,14 +670,26 @@ export default function SantiagoSecurityHub() {
         comuna_code: incidentForm.comuna_code,
         barrio: incidentForm.barrio || undefined,
       };
+      
+      let savedIncident: IncidentRecord;
       if (incidentForm.id) {
-        await apiService.updateIncident(incidentForm.id, payload);
+        savedIncident = await apiService.updateIncident(incidentForm.id, payload);
       } else {
-        await apiService.createIncident(payload);
+        savedIncident = await apiService.createIncident(payload);
       }
+      
+      // ✅ Actualización optimista: agregar/actualizar incidente en estado local
+      updateIncidentInState(savedIncident);
+      
+      // ✅ Mantener foco en el incidente guardado
+      setSelectedIncidentId(savedIncident.id);
+      
       resetIncidentForm();
       setTicketCreateMode('incident');
-      await loadAll();
+      
+      // ✅ Refresh parcial preservando selección (en background)
+      refreshData({ preserveSelection: true, onlyIncidents: false });
+      
     } catch (err: any) {
       setError(err?.message || 'No se pudo guardar el incidente');
     } finally {
@@ -631,12 +700,26 @@ export default function SantiagoSecurityHub() {
   async function removeIncident(id: string) {
     const ok = window.confirm('¿Eliminar este incidente y su evidencia asociada?');
     if (!ok) return;
+    
     try {
+      // ✅ Eliminación optimista: remover de estado local primero
+      removeIncidentFromState(id);
+      
+      // ✅ Si era el seleccionado, limpiar selección
+      if (selectedIncidentId === id) {
+        setSelectedIncidentId('');
+      }
+      
+      // Llamar al backend
       await apiService.deleteIncident(id);
-      if (selectedIncidentId === id) setSelectedIncidentId('');
-      await loadAll();
+      
+      // ✅ Refresh parcial preservando selección (en background)
+      refreshData({ preserveSelection: true, onlyIncidents: true });
+      
     } catch (err: any) {
       setError(err?.message || 'No se pudo eliminar el incidente');
+      // ✅ En caso de error, refrescar para restaurar estado correcto
+      refreshData({ preserveSelection: true, onlyIncidents: true });
     }
   }
 
@@ -655,14 +738,23 @@ export default function SantiagoSecurityHub() {
         comuna_code: actionForm.comuna_code,
         incident_id: actionForm.incident_id || undefined,
       };
+      
+      let savedAction: ActionItem;
       if (actionForm.id) {
-        await apiService.updateActionItem(actionForm.id, payload);
+        savedAction = await apiService.updateActionItem(actionForm.id, payload);
       } else {
-        await apiService.createActionItem(payload);
+        savedAction = await apiService.createActionItem(payload);
       }
+      
+      // ✅ Actualización optimista: agregar/actualizar acción en estado local
+      updateActionInState(savedAction);
+      
       resetActionForm();
       setTicketCreateMode('action');
-      await loadAll();
+      
+      // ✅ Refresh parcial preservando selección (en background)
+      refreshData({ preserveSelection: true });
+      
     } catch (err: any) {
       setError(err?.message || 'No se pudo guardar la acción');
     } finally {
@@ -673,11 +765,21 @@ export default function SantiagoSecurityHub() {
   async function removeAction(id: string) {
     const ok = window.confirm('¿Eliminar esta acción correctiva?');
     if (!ok) return;
+    
     try {
+      // ✅ Eliminación optimista: remover de estado local primero
+      removeActionFromState(id);
+      
+      // Llamar al backend
       await apiService.deleteActionItem(id);
-      await loadAll();
+      
+      // ✅ Refresh parcial preservando selección (en background)
+      refreshData({ preserveSelection: true });
+      
     } catch (err: any) {
       setError(err?.message || 'No se pudo eliminar la acción');
+      // ✅ En caso de error, refrescar para restaurar estado correcto
+      refreshData({ preserveSelection: true });
     }
   }
 
