@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Bot, Send, Sparkles } from 'lucide-react';
 import { apiService } from '../services/apiService';
 
@@ -24,6 +25,7 @@ function uid() {
 }
 
 export default function BellaWorkspace({ activeTab, onBack }: { activeTab: ActiveTab; onBack: () => void }) {
+  const { t, i18n } = useTranslation();
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState<BellaMessage[]>([
@@ -56,7 +58,8 @@ export default function BellaWorkspace({ activeTab, onBack }: { activeTab: Activ
       const response = await apiService.chatWithBella({ 
         message, 
         context: { active_tab: activeTab },
-        history: conversationHistory  // ✅ Memoria conversacional
+        history: conversationHistory,  // ✅ Memoria conversacional
+        language: i18n.language  // ✅ Idioma del usuario
       });
       
       setMessages((prev) => [

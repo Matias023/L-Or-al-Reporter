@@ -1134,11 +1134,20 @@ app.post('/api/chat/bella', async (req, res, next) => {
     const parsed = BellaChatRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
     
-    const { message, history = [] } = parsed.data;
+    const { message, history = [], context: requestContext } = parsed.data;
+    
+    // Detectar idioma del usuario (desde frontend o del mensaje)
+    const userLanguage = req.body.language || 'es'; // Por defecto español
+    
+    // Ajustar prompt según idioma
+    let systemPrompt = BELLA_SYSTEM_PROMPT;
+    if (userLanguage === 'en') {
+      systemPrompt += '\n\n## LANGUAGE\n- User prefers English. Please respond in English while maintaining your professional and actionable tone.';
+    }
     
     // Construir historial de mensajes para OpenAI
     const messages = [
-      { role: 'system', content: BELLA_SYSTEM_PROMPT },
+      { role: 'system', content: systemPrompt },
       ...history.map(h => ({ role: h.role, content: h.content })),
       { role: 'user', content: message }
     ];

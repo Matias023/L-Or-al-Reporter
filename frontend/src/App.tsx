@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Toaster, toast } from 'react-hot-toast';
 import { Activity, BarChart3, History, MapPinned, Plus, Radar, Sparkles, LogOut } from 'lucide-react';
 import { StatPanel } from './components/StatPanel';
@@ -14,6 +15,7 @@ import BellaWorkspace from './components/BellaWorkspace';
 import Login from './pages/Login';
 import PrivateRoute from './components/PrivateRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+import LanguageToggle from './components/LanguageToggle';
 import { apiService, DashboardData } from './services/apiService';
 import { pdfService } from './services/pdfService';
 import { format } from 'date-fns';
@@ -34,6 +36,7 @@ type TabKey = 'home' | 'operations' | 'analytics' | 'technical' | 'history';
 
 function Dashboard() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [isBellaOpen, setIsBellaOpen] = useState(false);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
@@ -174,13 +177,14 @@ function Dashboard() {
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <button onClick={() => setIsReportModalOpen(true)} className="brand-primary-button flex items-center gap-2 rounded-lg px-6 py-3 font-bold transition-colors">
-                <Plus className="h-5 w-5" /> Generar reporte
+                <Plus className="h-5 w-5" /> {t('nav.generateReport')}
               </button>
               <button onClick={() => setIsBellaOpen(true)} className="rounded-lg border border-[var(--border-strong)] bg-[rgba(0,255,133,0.08)] px-6 py-3 font-bold text-[var(--text-soft)] transition hover:bg-[rgba(0,255,133,0.14)]">
-                <span className="inline-flex items-center gap-2"><Sparkles className="h-5 w-5 text-[var(--accent)]" /> bella.v1</span>
+                <span className="inline-flex items-center gap-2"><Sparkles className="h-5 w-5 text-[var(--accent)]" /> {t('nav.bella')}</span>
               </button>
+              <LanguageToggle />
               <button onClick={handleLogout} className="rounded-lg border border-red-500/50 bg-red-500/10 px-6 py-3 font-bold text-red-400 transition hover:bg-red-500/20">
-                <span className="inline-flex items-center gap-2"><LogOut className="h-5 w-5" /> Salir</span>
+                <span className="inline-flex items-center gap-2"><LogOut className="h-5 w-5" /> {t('auth.logout')}</span>
               </button>
             </div>
           </div>

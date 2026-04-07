@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Sparkles, Lock, Mail } from 'lucide-react';
+import LanguageToggle from '../components/LanguageToggle';
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
 export default function Login() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -50,6 +53,9 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#030a07] via-[#071510] to-[#0a1e15]">
+      <div className="absolute top-4 right-4">
+        <LanguageToggle />
+      </div>
       <div className="w-full max-w-md px-6">
         <div className="bg-[#071510] border border-slate-800 rounded-2xl shadow-2xl p-8">
           {/* Logo y Título */}
@@ -58,10 +64,10 @@ export default function Login() {
               <Sparkles className="h-8 w-8 text-[#030a07]" />
             </div>
             <h1 className="text-3xl font-black uppercase tracking-[0.26em] text-white mb-2">
-              REPORTER
+              {t('common.appName')}
             </h1>
             <p className="text-sm text-gray-400">
-              Plataforma de Seguridad Operacional
+              {t('auth.loginPlatform')}
             </p>
           </div>
 
@@ -75,7 +81,7 @@ export default function Login() {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                Email
+                {t('auth.email')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -126,10 +132,10 @@ export default function Login() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Iniciando sesión...
+                  {t('common.loading')}
                 </span>
               ) : (
-                'Ingresar'
+                t('auth.loginButton')
               )}
             </button>
           </form>
@@ -137,7 +143,7 @@ export default function Login() {
           {/* Footer con credenciales de demo */}
           <div className="mt-6 pt-6 border-t border-slate-800">
             <p className="text-xs text-center text-gray-500">
-              Credenciales de administrador disponibles para acceso
+              {t('auth.adminCredentials')}
             </p>
           </div>
         </div>
