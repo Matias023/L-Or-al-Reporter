@@ -11,10 +11,12 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 3000,
+    strictPort: false,
     allowedHosts: [
       // Host específico del preview actual
       'b81d2a07-5fe7-44e0-8897-494f7fda948a.cluster-5.preview.emergentcf.cloud',
       'b81d2a07-5fe7-44e0-8897-494f7fda948a.preview.emergentagent.com',
+      'reporter-chile.preview.emergentagent.com',
       // Permitir todos los subdominios de preview dinámicamente
       '.preview.emergentcf.cloud',
       '.preview.emergentagent.com',
