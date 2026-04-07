@@ -1291,6 +1291,67 @@ app.get('/api/sites/summary', async (_req, res, next) => {
   }
 });
 
+// ✅ FASE 4: Endpoint dinámico de sitios disponibles
+app.get('/api/sites/available', async (_req, res, next) => {
+  try {
+    // Consultar comunas únicas con incidentes
+    const { rows: comunasRows } = await pool.query(`
+      SELECT DISTINCT comuna_code
+      FROM incidents
+      WHERE comuna_code IS NOT NULL
+      ORDER BY comuna_code
+    `);
+
+    const sites = [];
+
+    for (const row of comunasRows) {
+      const comunaCode = String(row.comuna_code);
+      
+      // Derivar geo codes desde la comuna
+      const comuna = COMUNA_BY_CODE.get(comunaCode);
+      if (!comuna) continue;
+
+      const province = PROVINCE_BY_CODE.get(comuna.province_code);
+      const region = REGION_BY_CODE.get(comuna.region_code);
+
+      // Obtener conteo de incidentes
+      const { rows: countRows } = await pool.query(
+        `SELECT COUNT(*)::int AS total FROM incidents WHERE comuna_code = $1`,
+        [comunaCode]
+      );
+
+      // Generar coordenadas del centro (aproximado por comuna)
+      // Para sitios reales, estas coordenadas deberían venir de una tabla de comunas
+      // Por ahora, usamos coordenadas aproximadas de las comunas conocidas
+      const knownCoords = {
+        '13101': [-33.4489, -70.6693], // Santiago Centro
+        '13114': [-33.4188, -70.6011], // Las Condes
+        '13119': [-33.4307, -70.6158], // Providencia
+        '13123': [-33.3833, -70.5750], // Vitacura
+        '13132': [-33.3528, -70.5170], // Lo Barnechea
+        '13401': [-33.5925, -70.6994], // San Bernardo
+      };
+
+      const center = knownCoords[comunaCode] || [-33.4489, -70.6693]; // Default a Santiago Centro
+
+      sites.push({
+        comuna_code: comunaCode,
+        comuna_name: comuna.name,
+        province_code: comuna.province_code,
+        province_name: province ? province.name : null,
+        region_code: comuna.region_code,
+        region_name: region ? region.name : null,
+        center: center,
+        incident_count: countRows[0]?.total || 0
+      });
+    }
+
+    res.json(sites);
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.get('/api/dashboard', async (_req, res) => {
   const { rows } = await pool.query('SELECT * FROM snapshots ORDER BY timestamp DESC LIMIT 20');
   const history = rows.map((r) => ({

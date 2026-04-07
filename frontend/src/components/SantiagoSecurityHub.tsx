@@ -2,7 +2,19 @@ import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 're
 import { AlertTriangle, Building2, ClipboardCheck, Download, FilePlus2, MapPinned, Pencil, PlusCircle, Save, ShieldAlert, Trash2 } from 'lucide-react';
 import { ActionItem, AlertItem, EvidenceRecord, IncidentRecord, SiteSummary, TicketHistoryRecord, apiService } from '../services/apiService';
 
-type SiteCode = '13101' | '13119' | '13114' | '13123' | '13132' | '13401';
+// ✅ FASE 4: Tipo para sitios dinámicos
+type DynamicSite = {
+  comuna_code: string;
+  comuna_name: string;
+  province_code: string;
+  province_name: string | null;
+  region_code: string;
+  region_name: string | null;
+  center: [number, number];
+  incident_count: number;
+};
+
+type SiteCode = string; // ✅ FASE 4: Ahora acepta cualquier comuna_code
 
 type IncidentFormState = {
   id?: string;
@@ -34,55 +46,11 @@ type MapSearchResult = {
   lng: number;
 };
 
-const SITE_META: Record<SiteCode, { label: string; focus: string; comuna_code: string; center: [number, number]; address: string }> = {
-  '13101': {
-    label: 'Santiago Centro',
-    focus: 'Punto de partida metropolitano',
-    comuna_code: '13101',
-    center: [-33.4489, -70.6693],
-    address: 'Santiago Centro, Región Metropolitana',
-  },
-  '13119': {
-    label: 'Providencia',
-    focus: 'Cobertura operacional y administrativa',
-    comuna_code: '13119',
-    center: [-33.4307, -70.6158],
-    address: 'Providencia, Región Metropolitana',
-  },
-  '13114': {
-    label: 'Las Condes',
-    focus: 'Cobertura corporativa y puntos sensibles',
-    comuna_code: '13114',
-    center: [-33.4188, -70.6011],
-    address: 'Las Condes, Región Metropolitana',
-  },
-  '13123': {
-    label: 'Vitacura',
-    focus: 'Cobertura perimetral y de alto flujo',
-    comuna_code: '13123',
-    center: [-33.3833, -70.5750],
-    address: 'Vitacura, Región Metropolitana',
-  },
-  '13132': {
-    label: 'Lo Barnechea',
-    focus: 'Cobertura extendida del sector oriente',
-    comuna_code: '13132',
-    center: [-33.3528, -70.5170],
-    address: 'Lo Barnechea, Región Metropolitana',
-  },
-  '13401': {
-    label: 'San Bernardo',
-    focus: 'Cobertura logística y periferia sur',
-    comuna_code: '13401',
-    center: [-33.5925, -70.6994],
-    address: 'San Bernardo, Región Metropolitana',
-  },
-};
+// ✅ FASE 4: ELIMINADO - Ya no usamos SITE_META hardcodeado
+// Ahora los sitios se cargan dinámicamente desde /api/sites/available
 
-const SANTIAGO_VIEW_CENTER: [number, number] = [-33.4489, -70.6693];
-const SANTIAGO_VIEW_ZOOM = 11;
+const DEFAULT_MAP_CENTER: [number, number] = [-33.4489, -70.6693]; // Fallback inicial
 const DEFAULT_SITE_ZOOM = 14;
-
 
 const COMMUNE_OPTIONS = [
   { code: '13401', name: 'San Bernardo' },
@@ -231,11 +199,24 @@ export default function SantiagoSecurityHub() {
   const [selectedSearchResult, setSelectedSearchResult] = useState<MapSearchResult | null>(null);
   const [searchingMap, setSearchingMap] = useState(false);
   const [searchError, setSearchError] = useState('');
-  const [googleMapQuery, setGoogleMapQuery] = useState('Santiago, Región Metropolitana, Chile');
+  const [googleMapQuery, setGoogleMapQuery] = useState('Cargando ubicación...');
+  
+  // ✅ FASE 4: Estado para sitios dinámicos
+  const [availableSites, setAvailableSites] = useState<DynamicSite[]>([]);
+  const [loadingSites, setLoadingSites] = useState(true);
+  
+  // ✅ FASE 4: Calcular centro del mapa dinámicamente
+  const mapCenter = useMemo(() => {
+    if (availableSites.length === 0) return DEFAULT_MAP_CENTER;
+    const avgLat = availableSites.reduce((sum, site) => sum + site.center[0], 0) / availableSites.length;
+    const avgLng = availableSites.reduce((sum, site) => sum + site.center[1], 0) / availableSites.length;
+    return [avgLat, avgLng] as [number, number];
+  }, [availableSites]);
+
   const [mapFocus, setMapFocus] = useState<{ center: [number, number]; zoom: number; label: string }>({
-    center: SITE_META['13101'].center,
+    center: DEFAULT_MAP_CENTER,
     zoom: DEFAULT_SITE_ZOOM,
-    label: 'Santiago Centro',
+    label: 'Cargando...',
   });
 
   const mapRef = useRef<HTMLDivElement | null>(null);
@@ -245,22 +226,28 @@ export default function SantiagoSecurityHub() {
   const layerGroupRef = useRef<any>(null);
   const markerCacheRef = useRef<Record<string, any>>({});
 
-  const selectedSiteMeta = SITE_META[selectedSite];
+  // ✅ FASE 4: Obtener metadata del sitio seleccionado
+  const selectedSiteMeta = useMemo(() => {
+    const site = availableSites.find(s => s.comuna_code === selectedSite);
+    return site || null;
+  }, [selectedSite, availableSites]);
 
   function focusSite(siteCode: SiteCode) {
-    const meta = SITE_META[siteCode];
+    const site = availableSites.find(s => s.comuna_code === siteCode);
+    if (!site) return;
+    
     setSelectedSite(siteCode);
     setSelectedSearchResult(null);
     setSearchResults([]);
     setSearchError('');
-    setGoogleMapQuery(meta.address);
-    setMapFocus({ center: meta.center, zoom: DEFAULT_SITE_ZOOM, label: meta.label });
+    setGoogleMapQuery(`${site.comuna_name}, ${site.region_name || 'Chile'}`);
+    setMapFocus({ center: site.center, zoom: DEFAULT_SITE_ZOOM, label: site.comuna_name });
   }
 
-  function focusSantiagoView() {
+  function focusAllSitesView() {
     setSelectedSearchResult(null);
-    setGoogleMapQuery('Santiago, Región Metropolitana, Chile');
-    setMapFocus({ center: SANTIAGO_VIEW_CENTER, zoom: SANTIAGO_VIEW_ZOOM, label: 'Santiago' });
+    setGoogleMapQuery('Chile - Todos los sitios disponibles');
+    setMapFocus({ center: mapCenter, zoom: 11, label: 'Todos los sitios' });
   }
 
   function openIncidentDesk() {
@@ -282,7 +269,7 @@ export default function SantiagoSecurityHub() {
     setSearchResults([]);
     setSelectedSearchResult(null);
     setGoogleMapQuery(query);
-    setMapFocus({ center: SANTIAGO_VIEW_CENTER, zoom: 15, label: query });
+    setMapFocus({ center: mapCenter, zoom: 15, label: query }); // ✅ FASE 4: Usa mapCenter dinámico
     setSearchingMap(false);
   }
 
@@ -295,13 +282,13 @@ export default function SantiagoSecurityHub() {
   }
 
   const realSiteIncidents = useMemo(
-    () => incidents.filter((item) => item.comuna_code === selectedSiteMeta.comuna_code && hasCoordinates(item)),
-    [incidents, selectedSiteMeta.comuna_code]
+    () => incidents.filter((item) => selectedSiteMeta && item.comuna_code === selectedSiteMeta.comuna_code && hasCoordinates(item)),
+    [incidents, selectedSiteMeta]
   );
 
   const siteIncidents = useMemo(
-    () => incidents.filter((item) => item.comuna_code === selectedSiteMeta.comuna_code),
-    [incidents, selectedSiteMeta.comuna_code]
+    () => incidents.filter((item) => selectedSiteMeta && item.comuna_code === selectedSiteMeta.comuna_code),
+    [incidents, selectedSiteMeta]
   );
 
   const filteredSiteIncidents = useMemo(
@@ -318,19 +305,46 @@ export default function SantiagoSecurityHub() {
   }), [siteIncidents]);
 
   const openActionsCount = useMemo(
-    () => actions.filter((item) => item.comuna_code === selectedSiteMeta.comuna_code && item.status !== 'closed').length,
-    [actions, selectedSiteMeta.comuna_code]
+    () => actions.filter((item) => selectedSiteMeta && item.comuna_code === selectedSiteMeta.comuna_code && item.status !== 'closed').length,
+    [actions, selectedSiteMeta]
   );
 
   const siteActions = useMemo(
-    () => actions.filter((item) => item.comuna_code === selectedSiteMeta.comuna_code),
-    [actions, selectedSiteMeta.comuna_code]
+    () => actions.filter((item) => selectedSiteMeta && item.comuna_code === selectedSiteMeta.comuna_code),
+    [actions, selectedSiteMeta]
   );
 
   const selectedIncident = useMemo(
     () => incidents.find((item) => item.id === selectedIncidentId) || siteIncidents[0] || null,
     [incidents, selectedIncidentId, siteIncidents]
   );
+
+  // ✅ FASE 4: Cargar sitios disponibles desde backend
+  useEffect(() => {
+    async function loadSites() {
+      try {
+        setLoadingSites(true);
+        const response = await fetch(`${apiService.apiRoot}/sites/available`);
+        if (!response.ok) throw new Error('Error al cargar sitios');
+        const sites: DynamicSite[] = await response.json();
+        setAvailableSites(sites);
+        
+        // Seleccionar primer sitio disponible
+        if (sites.length > 0 && !selectedSite) {
+          const firstSite = sites[0];
+          setSelectedSite(firstSite.comuna_code);
+          setGoogleMapQuery(`${firstSite.comuna_name}, ${firstSite.region_name || 'Chile'}`);
+          setMapFocus({ center: firstSite.center, zoom: DEFAULT_SITE_ZOOM, label: firstSite.comuna_name });
+        }
+      } catch (err) {
+        console.error('Error cargando sitios:', err);
+        setError('No se pudieron cargar los sitios disponibles');
+      } finally {
+        setLoadingSites(false);
+      }
+    }
+    loadSites();
+  }, []);
 
 
 
@@ -562,17 +576,17 @@ export default function SantiagoSecurityHub() {
 
     const focusRows = realSiteIncidents;
 
-    (Object.keys(SITE_META) as SiteCode[]).forEach((siteCode) => {
-      const meta = SITE_META[siteCode];
-      const marker = leaflet.circleMarker(meta.center, {
-        radius: siteCode === selectedSite ? 10 : 7,
-        weight: siteCode === selectedSite ? 3 : 2,
-        color: siteCode === selectedSite ? '#00FF85' : '#94a3b8',
-        fillColor: siteCode === selectedSite ? '#00FF85' : '#cbd5e1',
-        fillOpacity: siteCode === selectedSite ? 0.9 : 0.72,
+    // ✅ FASE 4: Renderizar sitios dinámicos
+    availableSites.forEach((site) => {
+      const marker = leaflet.circleMarker(site.center, {
+        radius: site.comuna_code === selectedSite ? 10 : 7,
+        weight: site.comuna_code === selectedSite ? 3 : 2,
+        color: site.comuna_code === selectedSite ? '#00FF85' : '#94a3b8',
+        fillColor: site.comuna_code === selectedSite ? '#00FF85' : '#cbd5e1',
+        fillOpacity: site.comuna_code === selectedSite ? 0.9 : 0.72,
       });
-      marker.bindPopup(`<strong>Reporter · ${meta.label}</strong><br/>${meta.address}<br/>${meta.focus}`);
-      marker.on('click', () => focusSite(siteCode));
+      marker.bindPopup(`<strong>Reporter · ${site.comuna_name}</strong><br/>${site.region_name || 'Chile'}<br/>${site.incident_count} incidentes`);
+      marker.on('click', () => focusSite(site.comuna_code));
       marker.addTo(group);
     });
 
@@ -611,7 +625,7 @@ export default function SantiagoSecurityHub() {
         map.invalidateSize();
       } catch {}
     }, 60);
-  }, [incidents, selectedIncidentId, selectedSearchResult, selectedSite, selectedSiteMeta.comuna_code, loading]);
+  }, [incidents, selectedIncidentId, selectedSearchResult, selectedSite, selectedSiteMeta, loading, availableSites]); // ✅ FASE 4: Actualizado
 
   function startIncidentEdit(item: IncidentRecord) {
     setTicketCreateMode('incident');
