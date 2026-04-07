@@ -336,32 +336,43 @@ export default function AnalyticsDashboard() {
       .catch(() => setBarrios([]))
   }, [api, comunaCode])
 
+  // ✅ FIX: Estabilizar filtros con useMemo
+  const stableFilters = useMemo(() => ({
+    regionCode,
+    provinceCode,
+    comunaCode,
+    barrio
+  }), [regionCode, provinceCode, comunaCode, barrio])
+
   const buildParams = useCallback((fromIso: string, toIso: string) => {
     const params = new URLSearchParams()
-    if (regionCode) params.set('region_code', regionCode)
-    if (provinceCode) params.set('province_code', provinceCode)
-    if (comunaCode) params.set('comuna_code', comunaCode)
-    if (barrio) params.set('barrio', barrio)
+    if (stableFilters.regionCode) params.set('region_code', stableFilters.regionCode)
+    if (stableFilters.provinceCode) params.set('province_code', stableFilters.provinceCode)
+    if (stableFilters.comunaCode) params.set('comuna_code', stableFilters.comunaCode)
+    if (stableFilters.barrio) params.set('barrio', stableFilters.barrio)
     params.set('from', fromIso)
     params.set('to', toIso)
     return params
-  }, [regionCode, provinceCode, comunaCode, barrio])
+  }, [stableFilters])
+
+  // ✅ FIX: Memoizar comunaMetaByCode
+  const stableComunaMetaByCode = useMemo(() => comunaMetaByCode, [comunas])
 
   const filterActionItems = useCallback((items: ActionItem[]) => {
     return items.filter((item) => {
-      if (comunaCode && item.comuna_code !== comunaCode) return false
-      if (barrio && (item.barrio || '').toLowerCase() !== barrio.toLowerCase()) return false
-      if (provinceCode) {
-        const comunaMeta = item.comuna_code ? comunaMetaByCode.get(item.comuna_code) : null
-        if (!comunaMeta || comunaMeta.province_code !== provinceCode) return false
+      if (stableFilters.comunaCode && item.comuna_code !== stableFilters.comunaCode) return false
+      if (stableFilters.barrio && (item.barrio || '').toLowerCase() !== stableFilters.barrio.toLowerCase()) return false
+      if (stableFilters.provinceCode) {
+        const comunaMeta = item.comuna_code ? stableComunaMetaByCode.get(item.comuna_code) : null
+        if (!comunaMeta || comunaMeta.province_code !== stableFilters.provinceCode) return false
       }
-      if (regionCode) {
-        const comunaMeta = item.comuna_code ? comunaMetaByCode.get(item.comuna_code) : null
-        if (!comunaMeta || comunaMeta.region_code !== regionCode) return false
+      if (stableFilters.regionCode) {
+        const comunaMeta = item.comuna_code ? stableComunaMetaByCode.get(item.comuna_code) : null
+        if (!comunaMeta || comunaMeta.region_code !== stableFilters.regionCode) return false
       }
       return true
     })
-  }, [barrio, comunaCode, provinceCode, regionCode, comunaMetaByCode])
+  }, [stableFilters, stableComunaMetaByCode])
 
   const run = useCallback(async () => {
     setLoading(true)
@@ -395,16 +406,35 @@ export default function AnalyticsDashboard() {
     }
   }, [api, buildParams, currentWeek.end, currentWeek.start, filterActionItems])
 
+  // ✅ FIX: Carga inicial separada del polling
   useEffect(() => {
     run()
-  }, [run])
+  }, [stableFilters, selectedWeek])
 
+  // ✅ FIX: Polling controlado con debounce
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      run()
-    }, 30000)
-    return () => window.clearInterval(interval)
-  }, [run])
+    let cancelled = false
+    let timeoutId: number | null = null
+    
+    const scheduleNextRun = () => {
+      if (cancelled) return
+      timeoutId = window.setTimeout(() => {
+        if (!cancelled) {
+          run().finally(() => {
+            if (!cancelled) scheduleNextRun()
+          })
+        }
+      }, 30000)
+    }
+    
+    // Iniciar polling
+    scheduleNextRun()
+    
+    return () => {
+      cancelled = true
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }, [stableFilters, selectedWeek])
 
   async function handleExport(kind: 'pdf' | 'excel') {
     if (!data) return
