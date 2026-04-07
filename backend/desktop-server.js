@@ -1320,19 +1320,42 @@ app.get('/api/sites/available', async (_req, res, next) => {
         [comunaCode]
       );
 
-      // Generar coordenadas del centro (aproximado por comuna)
-      // Para sitios reales, estas coordenadas deberían venir de una tabla de comunas
-      // Por ahora, usamos coordenadas aproximadas de las comunas conocidas
+      // ✅ FASE 4: Coordenadas aproximadas de comunas principales de Chile
       const knownCoords = {
+        // Región Metropolitana (13)
         '13101': [-33.4489, -70.6693], // Santiago Centro
         '13114': [-33.4188, -70.6011], // Las Condes
         '13119': [-33.4307, -70.6158], // Providencia
         '13123': [-33.3833, -70.5750], // Vitacura
         '13132': [-33.3528, -70.5170], // Lo Barnechea
         '13401': [-33.5925, -70.6994], // San Bernardo
+        
+        // Región de Valparaíso (05)
+        '05101': [-33.0472, -71.6127], // Valparaíso
+        '05109': [-33.0153, -71.5500], // Viña del Mar
+        
+        // Región del Biobío (08)
+        '08101': [-36.8270, -73.0498], // Concepción
+        '08201': [-37.4689, -72.3527], // Los Ángeles
+        
+        // Región de Antofagasta (02)
+        '02101': [-23.6509, -70.3975], // Antofagasta
+        '02201': [-22.4554, -68.9213], // Calama
+        
+        // Otras regiones principales
+        '01101': [-18.4783, -70.3126], // Arica (Arica y Parinacota)
+        '03101': [-27.3668, -70.3323], // Copiapó (Atacama)
+        '04101': [-29.9027, -71.2519], // La Serena (Coquimbo)
+        '06101': [-34.1705, -70.7408], // Rancagua (O'Higgins)
+        '07101': [-35.4264, -71.6554], // Talca (Maule)
+        '09101': [-38.7359, -72.5904], // Temuco (Araucanía)
+        '10101': [-39.8142, -73.2459], // Valdivia (Los Ríos)
+        '14101': [-41.4693, -72.9365], // Puerto Montt (Los Lagos)
+        '11101': [-45.5752, -72.0662], // Coyhaique (Aysén)
+        '12101': [-53.1638, -70.9171], // Punta Arenas (Magallanes)
       };
 
-      const center = knownCoords[comunaCode] || [-33.4489, -70.6693]; // Default a Santiago Centro
+      const center = knownCoords[comunaCode] || [-33.4489, -70.6693]; // Default a Santiago Centro si no está en mapa
 
       sites.push({
         comuna_code: comunaCode,
