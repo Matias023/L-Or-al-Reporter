@@ -12,6 +12,12 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     strictPort: false,
+    hmr: {
+      protocol: 'wss',
+      host: 'b81d2a07-5fe7-44e0-8897-494f7fda948a.preview.emergentagent.com',
+      port: 443,
+      clientPort: 443
+    },
     allowedHosts: [
       // Host específico del preview actual
       'b81d2a07-5fe7-44e0-8897-494f7fda948a.cluster-5.preview.emergentcf.cloud',
