@@ -10,7 +10,9 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import OpenAI from 'openai';
+import bcrypt from 'bcryptjs';
 import { BELLA_TOOLS, executeToolCall } from './bella-tools.js';
+import { authMiddleware, generateToken } from './authMiddleware.js';
 
 // Cargar variables de entorno
 dotenv.config();
@@ -21,7 +23,7 @@ const openai = new OpenAI({
 });
 
 const port = Number(process.env.PORT || 3001);
-const corsOrigin = process.env.CORS_ORIGIN || true;
+const corsOrigin = process.env.CORS_ORIGIN === 'false' ? false : '*';  // Aceptar todos los orígenes
 const overpassUrl = process.env.OSM_OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
 const osmEnabled = String(process.env.OSM_BARRIOS_ENABLED || 'true').toLowerCase() === 'true';
 const osmUserAgent = process.env.OSM_USER_AGENT || 'reporter-local/1.0 (local dev)';
@@ -40,7 +42,7 @@ const BellaChatRequestSchema = z.object({
 app.use(
   cors({
     origin: corsOrigin,
-    credentials: false
+    credentials: true  // Cambiar a true para cookies/auth
   })
 );
 
@@ -697,6 +699,86 @@ async function resolveBarrios(comuna_code) {
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+// ==================== AUTENTICACIÓN ====================
+
+// Usuario admin hardcodeado (credenciales: admin@reporter.cl / Admin123)
+const ADMIN_USER = {
+  email: 'admin@reporter.cl',
+  // Hash bcrypt de "Admin123" (generado con salt rounds = 10)
+  passwordHash: '$2b$10$VGW4bODwyfYGFkzOLf3R/OVKg39wU6LM1L9WcCQCPfnRW1/B.JPaG',
+  role: 'admin'
+};
+
+/**
+ * POST /api/auth/login
+ * Autenticación básica con JWT
+ */
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Email y contraseña son requeridos'
+      });
+    }
+
+    // Validar credenciales contra usuario admin hardcodeado
+    if (email !== ADMIN_USER.email) {
+      return res.status(401).json({
+        success: false,
+        error: 'Credenciales inválidas'
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, ADMIN_USER.passwordHash);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        error: 'Credenciales inválidas'
+      });
+    }
+
+    // Generar JWT
+    const token = generateToken({
+      email: ADMIN_USER.email,
+      role: ADMIN_USER.role
+    });
+
+    return res.json({
+      success: true,
+      token,
+      user: {
+        email: ADMIN_USER.email,
+        role: ADMIN_USER.role
+      }
+    });
+  } catch (error) {
+    console.error('Error en login:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Error interno del servidor'
+    });
+  }
+});
+
+// ==================== FIN AUTENTICACIÓN ====================
+
+// Aplicar middleware de autenticación a todas las rutas /api/* excepto health y auth
+app.use('/api', (req, res, next) => {
+  // Rutas públicas (sin autenticación)
+  const publicRoutes = ['/api/health', '/api/auth/login'];
+  
+  if (publicRoutes.includes(req.path)) {
+    return next();
+  }
+  
+  // Todas las demás rutas requieren autenticación
+  return authMiddleware(req, res, next);
+});
 
 const GEOFENCE_SITES = [
   { key: 'santiago_centro', comuna_code: '13101', site_name: 'Santiago Centro' },

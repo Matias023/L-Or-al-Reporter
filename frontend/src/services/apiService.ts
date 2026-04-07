@@ -192,10 +192,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
+  // Agregar token JWT si existe
+  const token = localStorage.getItem('auth_token');
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers,
   });
+
+  // Si recibimos 401 (no autorizado), redirigir a login
+  if (res.status === 401) {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('user_role');
+    window.location.href = '/login';
+    throw new Error('Sesión expirada');
+  }
 
   if (!res.ok) {
     const text = await res.text().catch(() => '');

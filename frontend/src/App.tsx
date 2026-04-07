@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Activity, BarChart3, History, MapPinned, Plus, Radar, Sparkles } from 'lucide-react';
+import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Activity, BarChart3, History, MapPinned, Plus, Radar, Sparkles, LogOut } from 'lucide-react';
 import { StatPanel } from './components/StatPanel';
 import { MetricChart } from './components/MetricChart';
 import { ReportModal } from './components/ReportModal';
@@ -9,6 +10,8 @@ import SantiagoSecurityHub from './components/SantiagoSecurityHub';
 import { HistoricalReports } from './components/HistoricalReports';
 import ExpansionModulesPanel from './components/ExpansionModulesPanel';
 import BellaWorkspace from './components/BellaWorkspace';
+import Login from './pages/Login';
+import PrivateRoute from './components/PrivateRoute';
 import { apiService, DashboardData } from './services/apiService';
 import { pdfService } from './services/pdfService';
 import { format } from 'date-fns';
@@ -27,12 +30,20 @@ function withFallbackHistory(data: DashboardData | null) {
 
 type TabKey = 'home' | 'operations' | 'analytics' | 'technical' | 'history';
 
-function App() {
+function Dashboard() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [isBellaOpen, setIsBellaOpen] = useState(false);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('user_role');
+    navigate('/login');
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'dark');
@@ -161,6 +172,9 @@ function App() {
               <button onClick={() => setIsBellaOpen(true)} className="rounded-lg border border-[var(--border-strong)] bg-[rgba(0,255,133,0.08)] px-6 py-3 font-bold text-[var(--text-soft)] transition hover:bg-[rgba(0,255,133,0.14)]">
                 <span className="inline-flex items-center gap-2"><Sparkles className="h-5 w-5 text-[var(--accent)]" /> bella.v1</span>
               </button>
+              <button onClick={handleLogout} className="rounded-lg border border-red-500/50 bg-red-500/10 px-6 py-3 font-bold text-red-400 transition hover:bg-red-500/20">
+                <span className="inline-flex items-center gap-2"><LogOut className="h-5 w-5" /> Salir</span>
+              </button>
             </div>
           </div>
         </div>
@@ -215,6 +229,22 @@ function App() {
 
       <ReportModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} onSubmit={handleGenerateReport} />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/*"
+        element={
+          <PrivateRoute>
+            <Dashboard />
+          </PrivateRoute>
+        }
+      />
+    </Routes>
   );
 }
 
