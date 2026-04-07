@@ -18,14 +18,25 @@ async function startBackend() {
   const uploadsDir = path.join(userData, 'attachments');
   mkdirSync(dataDir, { recursive: true });
   mkdirSync(uploadsDir, { recursive: true });
+  
+  // Configurar variables de entorno necesarias
   process.env.REPORTER_DATA_DIR = dataDir;
   process.env.REPORTER_UPLOADS_DIR = uploadsDir;
   process.env.PORT = process.env.PORT || '3001';
+  process.env.NODE_ENV = process.env.NODE_ENV || 'production';
+  
+  // Asegurar que las API keys están disponibles (desde .env del backend)
   const projectRoot = getProjectRoot();
   const backendUrl = pathToFileURL(path.join(projectRoot, 'backend', 'desktop-server.js')).href;
+  
+  console.log('[Electron] Starting backend from:', backendUrl);
+  console.log('[Electron] Data directory:', dataDir);
+  
   const backendModule = await import(backendUrl);
   await backendModule.startDesktopApi({ port: Number(process.env.PORT) });
   apiStop = backendModule.stopDesktopApi;
+  
+  console.log('[Electron] Backend started successfully on port', process.env.PORT);
 }
 
 async function createMainWindow() {

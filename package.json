@@ -10,6 +10,7 @@
     "desktop:dev": "concurrently -k \"npm run frontend:dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_DEV_URL=http://localhost:5173 electron .\"",
     "desktop:start": "electron .",
     "dist:win": "npm run frontend:build && electron-builder --win nsis",
+    "electron:build": "npm run frontend:build && electron-builder --win --x64",
     "install:all": "npm install --prefix backend && npm install --prefix frontend && npm install"
   },
   "build": {
@@ -39,7 +40,9 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "sign": null,
+      "verifyUpdateCodeSignature": false
     },
     "nsis": {
       "oneClick": false,
