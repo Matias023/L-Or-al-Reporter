@@ -365,7 +365,9 @@ export default function SantiagoSecurityHub() {
         if (options.preserveSelection && selectedIncidentId) {
           const stillExists = incidentRows.some(item => item.id === selectedIncidentId);
           if (!stillExists) {
-            const fallback = incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code);
+            const fallback = selectedSiteMeta
+              ? incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code)
+              : incidentRows[0];
             setSelectedIncidentId(fallback?.id || '');
           }
         }
@@ -387,12 +389,16 @@ export default function SantiagoSecurityHub() {
         if (options.preserveSelection && selectedIncidentId) {
           const stillExists = incidentRows.some(item => item.id === selectedIncidentId);
           if (!stillExists) {
-            const fallback = incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code);
+            const fallback = selectedSiteMeta 
+              ? incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code)
+              : incidentRows[0];
             setSelectedIncidentId(fallback?.id || '');
           }
         } else if (!options.preserveSelection) {
           // Solo cambiar selección si no se pidió preservar
-          const fallback = incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code);
+          const fallback = selectedSiteMeta
+            ? incidentRows.find(item => item.comuna_code === selectedSiteMeta.comuna_code)
+            : incidentRows[0];
           setSelectedIncidentId(fallback?.id || '');
         }
       }
@@ -486,6 +492,8 @@ export default function SantiagoSecurityHub() {
   }, [selectedIncident?.id]);
 
   useEffect(() => {
+    if (!selectedSiteMeta) return; // Protección: no hacer nada si selectedSiteMeta es null
+    
     setIncidentForm((prev) => ({ ...prev, comuna_code: selectedSiteMeta.comuna_code }));
     setActionForm((prev) => ({ ...prev, comuna_code: selectedSiteMeta.comuna_code }));
     const fallback = incidents.find((item) => item.comuna_code === selectedSiteMeta.comuna_code);
@@ -493,7 +501,7 @@ export default function SantiagoSecurityHub() {
       if (current && incidents.some((item) => item.id === current && item.comuna_code === selectedSiteMeta.comuna_code)) return current;
       return fallback?.id || '';
     });
-  }, [selectedSite, incidents, selectedSiteMeta.comuna_code]);
+  }, [selectedSite, incidents, selectedSiteMeta]);
 
 
   useEffect(() => {
@@ -637,14 +645,14 @@ export default function SantiagoSecurityHub() {
       status: item.status,
       description: item.description,
       reporter_name: item.reporter_name || '',
-      comuna_code: item.comuna_code || selectedSiteMeta.comuna_code,
+      comuna_code: item.comuna_code || selectedSiteMeta?.comuna_code || '13101',
       barrio: item.barrio || '',
     });
     setSelectedIncidentId(item.id);
   }
 
   function resetIncidentForm() {
-    setIncidentForm(emptyIncidentForm(selectedSiteMeta.comuna_code));
+    setIncidentForm(emptyIncidentForm(selectedSiteMeta?.comuna_code || '13101'));
     setTicketCreateMode('incident');
   }
 
@@ -658,13 +666,13 @@ export default function SantiagoSecurityHub() {
       status: item.status,
       notes: item.notes || '',
       due_date: item.due_date || '',
-      comuna_code: item.comuna_code || selectedSiteMeta.comuna_code,
+      comuna_code: item.comuna_code || selectedSiteMeta?.comuna_code || '13101',
       incident_id: item.incident_id || '',
     });
   }
 
   function resetActionForm() {
-    setActionForm(emptyActionForm(selectedSiteMeta.comuna_code));
+    setActionForm(emptyActionForm(selectedSiteMeta?.comuna_code || '13101'));
     setTicketCreateMode('action');
   }
 

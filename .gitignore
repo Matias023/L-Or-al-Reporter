@@ -46,3 +46,7 @@ temp/
 *.tmp
 release/win-unpacked/Reporter.exe
 node_modules/electron/dist/electron
+-e 
+# Environment files
+*.env
+*.env.*

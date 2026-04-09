@@ -1,0 +1,79 @@
+{
+  "common": {
+    "appName": "REPORTER",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "close": "Cerrar",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "auth": {
+    "login": "Iniciar Sesión",
+    "email": "Email",
+    "password": "Contraseña",
+    "loginButton": "Ingresar",
+    "logout": "Salir",
+    "sessionExpired": "Sesión expirada. Por favor, inicia sesión nuevamente.",
+    "invalidCredentials": "Credenciales inválidas",
+    "loginPlatform": "Plataforma de Seguridad Operacional",
+    "adminCredentials": "Credenciales de administrador disponibles para acceso"
+  },
+  "nav": {
+    "home": "Home",
+    "operations": "Mesa Operativa",
+    "analytics": "Analytics",
+    "technical": "Monitoreo Técnico",
+    "history": "Historial",
+    "generateReport": "Generar reporte",
+    "bella": "bella.v1"
+  },
+  "dashboard": {
+    "title": "Vista ejecutiva en vivo de Reporter",
+    "description": "Lectura rápida del estado operacional, presión de incidentes, criticidad, tickets, activos y monitoreo técnico base.",
+    "securityScore": "SECURITY SCORE",
+    "critical": "CRÍTICOS",
+    "open": "ABIERTOS",
+    "activeActions": "ACCIONES VIVAS",
+    "trendLast28Days": "Tendencia últimos 28 días",
+    "severityDistribution": "Distribución por severidad",
+    "loading": "Cargando Home...",
+    "errorLoading": "Error al cargar datos del dashboard. Reintentando..."
+  },
+  "bella": {
+    "title": "BELLA.V1",
+    "subtitle": "Asistente operativa integrada",
+    "description": "Consulta el estado real de Reporter en lenguaje natural. Esta versión usa el backend operativo del sistema y mantiene el diseño base intacto.",
+    "control": "BELLA CONTROL",
+    "whatCanIDo": "Qué puedo hacer",
+    "quickPrompts": "PROMPTS RÁPIDOS",
+    "operativeChat": "CHAT OPERATIVO",
+    "chatDescription": "Vista completa de bella.v1 dentro de Reporter.",
+    "backendConnected": "Reporter · Backend conectado",
+    "placeholder": "Pregúntale algo a bella.v1...",
+    "send": "Enviar",
+    "capabilities": {
+      "incidents": "Resumir incidentes, alertas y planes.",
+      "analytics": "Explicar Analytics sin inventar datos.",
+      "territorial": "Dar foco territorial y presión operativa.",
+      "monitoring": "Leer el estado del monitoreo técnico actual."
+    }
+  },
+  "errors": {
+    "somethingWentWrong": "Algo salió mal",
+    "unexpectedError": "La aplicación encontró un error inesperado. Esto no debería haber pasado.",
+    "reloadPage": "Recargar página",
+    "goHome": "Ir al inicio",
+    "contactSupport": "Si el problema persiste, contacta al administrador del sistema.",
+    "connectionError": "Error de conexión. Verifica tu conexión a internet.",
+    "notFound": "Ruta no encontrada"
+  },
+  "expansionModules": {
+    "title": "EXPANSIÓN PREPARADA",
+    "subtitle": "Capacidades nuevas sobre la misma base",
+    "description": "No se rehace el producto. Se abre camino para crecer por verticales con módulos que cuelgan del mismo núcleo de tickets, incidencias, historial y reportería.",
+    "status": "Estado: base preparada para siguientes iteraciones"
+  }
+}

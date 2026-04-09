@@ -1,0 +1,79 @@
+{
+  "common": {
+    "appName": "REPORTER",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "auth": {
+    "login": "Sign In",
+    "email": "Email",
+    "password": "Password",
+    "loginButton": "Sign In",
+    "logout": "Sign Out",
+    "sessionExpired": "Session expired. Please sign in again.",
+    "invalidCredentials": "Invalid credentials",
+    "loginPlatform": "Operational Security Platform",
+    "adminCredentials": "Administrator credentials available for access"
+  },
+  "nav": {
+    "home": "Home",
+    "operations": "Operations",
+    "analytics": "Analytics",
+    "technical": "Technical Monitoring",
+    "history": "History",
+    "generateReport": "Generate report",
+    "bella": "bella.v1"
+  },
+  "dashboard": {
+    "title": "Reporter live executive view",
+    "description": "Quick read of operational status, incident pressure, criticality, tickets, assets and baseline technical monitoring.",
+    "securityScore": "SECURITY SCORE",
+    "critical": "CRITICAL",
+    "open": "OPEN",
+    "activeActions": "ACTIVE ACTIONS",
+    "trendLast28Days": "Trend last 28 days",
+    "severityDistribution": "Severity distribution",
+    "loading": "Loading Home...",
+    "errorLoading": "Error loading dashboard data. Retrying..."
+  },
+  "bella": {
+    "title": "BELLA.V1",
+    "subtitle": "Integrated operational assistant",
+    "description": "Query Reporter's real status in natural language. This version uses the system's operational backend and maintains the base design intact.",
+    "control": "BELLA CONTROL",
+    "whatCanIDo": "What can I do",
+    "quickPrompts": "QUICK PROMPTS",
+    "operativeChat": "OPERATIVE CHAT",
+    "chatDescription": "Full bella.v1 view within Reporter.",
+    "backendConnected": "Reporter · Backend connected",
+    "placeholder": "Ask bella.v1 something...",
+    "send": "Send",
+    "capabilities": {
+      "incidents": "Summarize incidents, alerts and plans.",
+      "analytics": "Explain Analytics without making up data.",
+      "territorial": "Give territorial focus and operational pressure.",
+      "monitoring": "Read current technical monitoring status."
+    }
+  },
+  "errors": {
+    "somethingWentWrong": "Something went wrong",
+    "unexpectedError": "The application encountered an unexpected error. This should not have happened.",
+    "reloadPage": "Reload page",
+    "goHome": "Go home",
+    "contactSupport": "If the problem persists, contact the system administrator.",
+    "connectionError": "Connection error. Check your internet connection.",
+    "notFound": "Route not found"
+  },
+  "expansionModules": {
+    "title": "EXPANSION READY",
+    "subtitle": "New capabilities on the same foundation",
+    "description": "The product is not remade. It opens the way to grow vertically with modules that hang from the same core of tickets, incidents, history and reporting.",
+    "status": "Status: foundation ready for next iterations"
+  }
+}
