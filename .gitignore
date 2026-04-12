@@ -61,3 +61,7 @@ Reporter_bella_v1_fixed_clean - copia/
 **/copia/
 release/win-unpacked/Reporter.exe
 node_modules/electron/dist/electron
+
+# Archivos ZIP grandes
+*.zip
+reporter*.zip
